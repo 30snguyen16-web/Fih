@@ -1,0 +1,222 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OC FinFinder - Orange County Fish & Spot Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes radarPulse {
+      0% { transform: scale(0.85); opacity: 0.7; }
+      50% { transform: scale(1.05); opacity: 0.35; }
+      100% { transform: scale(0.85); opacity: 0.7; }
+    }
+    .radar-circle {
+      animation: radarPulse 3.5s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+
+  <!-- Header -->
+  <header class="bg-sky-950 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="bg-cyan-500 text-sky-950 p-2 rounded-xl font-bold text-xl shadow-inner">🎣</div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight flex items-center gap-2">
+            OC FinFinder
+            <span class="text-xs font-semibold bg-cyan-800 text-cyan-200 px-2.5 py-0.5 rounded-full">Orange County, CA</span>
+          </h1>
+          <p class="text-xs text-sky-300">Spot-Safe Coastal & Inland Species Directory</p>
+        </div>
+      </div>
+
+
+      <button onclick="openSubmitModal()" class="bg-emerald-500 hover:bg-emerald-400 text-sky-950 font-bold px-4 py-2.5 rounded-xl text-sm shadow transition flex items-center gap-2">
+        <span>+ Log a Catch</span>
+      </button>
+    </div>
+  </header>
+
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-10">
+
+
+    <!-- Search & Filter Section -->
+    <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+      <div class="flex flex-col md:flex-row gap-4 justify-between items-center">
+        <div class="w-full md:w-1/2 relative">
+          <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400">🔍</span>
+          <input 
+            type="text" 
+            id="searchInput" 
+            onkeyup="filterSpecies()" 
+            placeholder="Search OC fish (e.g., Halibut, Sand Bass, Trout)..." 
+            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm"
+          />
+        </div>
+
+
+        <!-- Habitat Filter Pills -->
+        <div class="flex flex-wrap gap-2 w-full md:w-auto justify-start md:justify-end" id="filterButtons">
+          <button onclick="setHabitatFilter('All')" data-filter="All" class="filter-btn active bg-sky-900 text-white px-4 py-2 rounded-xl text-xs font-semibold transition">All OC Waters</button>
+          <button onclick="setHabitatFilter('Harbors & Bays')" data-filter="Harbors & Bays" class="filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold transition">Harbors & Bays</button>
+          <button onclick="setHabitatFilter('Piers & Beach')" data-filter="Piers & Beach" class="filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold transition">Piers & Beach</button>
+          <button onclick="setHabitatFilter('Kelp & Reefs')" data-filter="Kelp & Reefs" class="filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold transition">Kelp & Reefs</button>
+          <button onclick="setHabitatFilter('Inland Lakes')" data-filter="Inland Lakes" class="filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold transition">Inland Lakes</button>
+        </div>
+      </div>
+
+
+      <!-- Privacy Notice Banner -->
+      <div class="bg-sky-50 border border-sky-200 rounded-xl p-3.5 flex items-center gap-3 text-xs text-sky-900">
+        <span class="text-lg">🛡️</span>
+        <p><strong>Spot Privacy Protection Active:</strong> Exact GPS pins are never stored or displayed. All fishing zones are generalized to 3–5 mile Orange County sectors.</p>
+      </div>
+    </section>
+
+
+    <!-- Species Grid -->
+    <section>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-slate-900">Orange County Species Guide</h2>
+        <span id="speciesCount" class="text-xs font-medium text-slate-500">Showing 8 species</span>
+      </div>
+      <div id="speciesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Cards injected via JS -->
+      </div>
+    </section>
+
+
+    <!-- Community Catch Log Section -->
+    <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Recent OC Catch Logs</h2>
+          <p class="text-xs text-slate-500">Verified community reports with blurred location sectors</p>
+        </div>
+        <button onclick="openSubmitModal()" class="text-xs font-bold text-cyan-700 hover:text-cyan-900 underline">
+          + Submit Yours
+        </button>
+      </div>
+
+
+      <div id="catchesContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Empty State -->
+        <div id="emptyCatchesState" class="col-span-full text-center py-12 px-4 border-2 border-dashed border-slate-200 rounded-2xl">
+          <div class="text-3xl mb-2">🌊</div>
+          <h3 class="text-sm font-bold text-slate-800">No catches logged yet</h3>
+          <p class="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-4">Be the first to report a catch in Orange County. Your exact GPS pin stays hidden inside a general area sector.</p>
+          <button onclick="openSubmitModal()" class="bg-sky-900 hover:bg-sky-800 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+            Log First OC Catch
+          </button>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+
+
+  <!-- Species Detail & Blurred Radar Map Modal -->
+  <div id="detailModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="relative h-56 bg-slate-200">
+        <img id="modalImg" src="" alt="" class="w-full h-full object-cover" />
+        <button onclick="closeDetailModal()" class="absolute top-3 right-3 bg-slate-900/80 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-900">✕</button>
+        <span id="modalHabitat" class="absolute bottom-3 left-3 bg-sky-950/90 text-cyan-300 text-xs font-bold px-3 py-1 rounded-full"></span>
+      </div>
+
+
+      <div class="p-6 space-y-5">
+        <div>
+          <h3 id="modalTitle" class="text-2xl font-extrabold text-slate-900"></h3>
+          <p id="modalSciName" class="text-xs italic text-slate-500"></p>
+        </div>
+
+
+        <p id="modalDesc" class="text-sm text-slate-600 leading-relaxed"></p>
+
+
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span class="text-slate-400 block mb-1">CA Legal / Typical Size</span>
+            <strong id="modalSize" class="text-slate-800 text-sm"></strong>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span class="text-slate-400 block mb-1">Top OC Baits & Rigs</span>
+            <strong id="modalBait" class="text-slate-800 text-sm"></strong>
+          </div>
+        </div>
+
+
+        <!-- Simulated Privacy Sector Radar Map -->
+        <div class="bg-sky-950 rounded-xl p-4 text-white relative overflow-hidden">
+          <div class="flex items-center justify-between mb-2 relative z-10">
+            <span class="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+              <span>📡</span> Blurred OC Habitat Sector (3–5 Mile Radius)
+            </span>
+            <span class="text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full">Exact Pins Hidden</span>
+          </div>
+
+
+          <div class="h-36 rounded-lg bg-sky-900/80 border border-sky-800 relative flex items-center justify-center overflow-hidden">
+            <!-- Grid lines -->
+            <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 16px 16px;"></div>
+            <!-- Radar Zone -->
+            <div class="radar-circle w-28 h-28 rounded-full bg-cyan-400/25 border-2 border-dashed border-cyan-400 flex items-center justify-center">
+              <div class="w-3 h-3 rounded-full bg-cyan-300 shadow"></div>
+            </div>
+            <div class="absolute bottom-2 left-3 right-3 flex justify-between items-center text-[11px] text-sky-200 bg-sky-950/80 px-3 py-1.5 rounded-lg">
+              <span id="modalSectorText" class="font-semibold"></span>
+              <span class="text-cyan-400">Active Zone</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Log Catch Modal -->
+  <div id="submitModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">Log an Orange County Catch</h3>
+        <button onclick="closeSubmitModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+
+
+      <form id="catchForm" onsubmit="handleCatchSubmit(event)" class="space-y-4 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Angler Name / Handle</label>
+          <input type="text" id="anglerName" required placeholder="e.g., NewportAngler949" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cyan-500 outline-none" />
+        </div>
+
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Fish Species</label>
+          <select id="catchSpecies" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cyan-500 outline-none bg-white">
+            <option value="Spotted Sand Bass">Spotted Sand Bass</option>
+            <option value="California Halibut">California Halibut</option>
+            <option value="Calico (Kelp) Bass">Calico (Kelp) Bass</option>
+            <option value="California Yellowtail">California Yellowtail</option>
+            <option value="White Seabass">White Seabass</option>
+            <option value="Rainbow Trout">Rainbow Trout</option>
+            <option value="Opaleye">Opaleye</option>
+            <option value="Pacific Barracuda">Pacific Barracuda</option>
+          </select>
+        </div>
+
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">General OC Area Sector</label>
+          <select id="catchSector" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cyan-500 outline-none bg-white">
+            <option value="Newport Harbor Inner Channels Sector">Newport Harbor Inner Channels Sector</option>
+            <option value="Huntington Beach Pier & Surf Sector">Huntington Beach Pier & Surf Sector</option>
+            <option value="Dana Point Harbor & Headlands Sector">Dana Point Harbor & Headlands Sector</option>
+            <option value="Seal Beach / Alamitos Jetty Sector">Seal Beach / Alamitos Jetty Sector</option>
+            <option value="Laguna Beach Kel
